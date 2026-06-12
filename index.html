@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NEXUS EXECUTIVE | Absolute Control</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #0a0c15; color: #fff; padding: 20px; }
+        .master-container { max-width: 1400px; margin: 0 auto; }
+        .login-screen {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; background: #0a0c15;
+        }
+        .login-card {
+            background: #111424; border-radius: 32px; padding: 40px;
+            text-align: center; border: 1px solid rgba(229,184,66,0.3);
+            width: 360px;
+        }
+        .login-card i { font-size: 3rem; color: #e5b842; margin-bottom: 20px; }
+        .login-card input {
+            width: 100%; padding: 12px; background: #1b203a; border: 1px solid #2d345a;
+            border-radius: 40px; color: #fff; text-align: center; margin: 15px 0;
+            font-size: 1rem;
+        }
+        .login-card button {
+            background: linear-gradient(135deg, #f5d061, #e5b842);
+            border: none; padding: 12px; width: 100%; border-radius: 40px;
+            font-weight: bold; cursor: pointer;
+        }
+        .dashboard { display: none; }
+        .header {
+            background: #111424cc; backdrop-filter: blur(12px);
+            border-radius: 24px; padding: 15px 24px; margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid rgba(229,184,66,0.2);
+        }
+        .logo h2 { color: #e5b842; font-size: 1.3rem; }
+        .tabs {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+        }
+        .tab-btn {
+            background: #1b203a; border: none; padding: 10px 20px;
+            border-radius: 40px; color: #9ca3af; cursor: pointer; font-weight: 600;
+            transition: 0.2s;
+        }
+        .tab-btn.active { background: #e5b842; color: #111424; }
+        .tab-pane { display: none; animation: fadeIn 0.2s; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .card {
+            background: #111424cc; border-radius: 24px; border: 1px solid rgba(229,184,66,0.2);
+            padding: 24px; margin-bottom: 24px;
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 12px;
+        }
+        .card-header h3 { color: #e5b842; font-size: 1.1rem; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+            gap: 16px; margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #1b203a; border-radius: 20px; padding: 16px; text-align: center;
+        }
+        .stat-card .number { font-size: 1.8rem; font-weight: 800; color: #e5b842; }
+        .search-bar {
+            display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1; background: #1b203a; border: 1px solid #2d345a; border-radius: 40px;
+            padding: 12px 18px; color: #fff;
+        }
+        .user-table, .deposit-table { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { color: #e5b842; font-size: 0.7rem; text-transform: uppercase; }
+        td { font-size: 0.75rem; }
+        .badge { padding: 4px 12px; border-radius: 30px; font-size: 0.65rem; font-weight: 600; background: rgba(229,184,66,0.15); color: #e5b842; }
+        .btn-icon {
+            background: none; border: none; color: #10b981; cursor: pointer; margin: 0 4px;
+            font-size: 0.9rem;
+        }
+        .btn-icon.danger { color: #ef4444; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.7rem; margin-bottom: 5px; color: #9ca3af; }
+        .form-control {
+            width: 100%; background: #0a0c15; border: 1px solid #2d345a;
+            border-radius: 12px; padding: 10px 14px; color: #fff;
+        }
+        button { cursor: pointer; }
+        .btn-primary {
+            background: linear-gradient(135deg, #f5d061, #e5b842);
+            border: none; padding: 10px 18px; border-radius: 40px;
+            font-weight: 700; color: #111424;
+        }
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+        .pagination button {
+            background: #1b203a; border: none; padding: 6px 12px;
+            border-radius: 8px; color: #fff; cursor: pointer;
+        }
+        .pagination button.active { background: #e5b842; color: #000; }
+        @media (max-width: 760px) { th, td { font-size: 0.7rem; } .tab-btn { padding: 6px 12px; } }
+    </style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <i class="fa-solid fa-crown"></i>
+        <h2>NEXUS EXECUTIVE</h2>
+        <p style="font-size: 0.7rem; color:#9ca3af;">Master Control – Absolute Power</p>
+        <input type="password" id="masterPassword" placeholder="●●●●●●">
+        <button id="loginBtn">UNLOCK</button>
+    </div>
+</div>
+
+<div class="master-container dashboard" id="dashboard">
+    <div class="header">
+        <div class="logo"><h2><i class="fa-solid fa-chart-line"></i> NEXUS EXECUTIVE</h2><p style="font-size:0.65rem;">Root Access | Full System Control</p></div>
+        <button class="btn-primary" id="logoutMasterBtn"><i class="fa-solid fa-sign-out-alt"></i> Lock Screen</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="users">👥 Users</button>
+        <button class="tab-btn" data-tab="settings">⚙️ System</button>
+        <button class="tab-btn" data-tab="deposits">💰 Deposit History</button>
+        <button class="tab-btn" data-tab="withdrawals">🏦 Withdrawals</button>
+        <button class="tab-btn" data-tab="logs">📋 Audit Logs</button>
+    </div>
+
+    <!-- USERS TAB -->
+    <div class="tab-pane active" id="tab-users">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-users"></i> User Directory</h3>
+                <button class="btn-primary" id="addUserBtn"><i class="fa-solid fa-plus"></i> New User</button>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="userSearch" placeholder="Search by name, phone or UID...">
+                <button class="btn-primary" id="refreshUsers"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            </div>
+            <div class="user-table">
+                <table>
+                    <thead><tr><th>UID</th><th>Username</th><th>Phone</th><th>Balance</th><th>VIP</th><th>Days Left</th><th>Actions</th></tr></thead>
+                    <tbody id="usersTableBody"><tr><td colspan="7">Loading...</td></tr></tbody>
+                </table>
+                <div class="pagination" id="userPagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYSTEM SETTINGS (cleaned, no default days) -->
+    <div class="tab-pane" id="tab-settings">
+        <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-sliders-h"></i> Core Configuration</h3></div>
+            <div class="form-group">
+                <label>🛠️ Maintenance Mode</label>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary" id="enableMaintenance">Enable</button>
+                    <button class="btn-primary" id="disableMaintenance">Disable</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📈 Referral Commission (%)</label>
+                <input type="number" id="refRate" class="form-control" step="0.5">
+                <button class="btn-primary" id="updateRefRate" style="margin-top: 8px;">Update Rate</button>
+            </div>
+            <div class="form-group">
+                <label>✅ Daily Check-in Bonus (₦)</label>
+                <input type="number" id="checkinBonus" class="form-control">
+                <button class="btn-primary" id="updateCheckin" style="margin-top: 8px;">Update Bonus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEPOSIT HISTORY – reads from ledger WHERE type='credit' AND title='Paystack Deposit' (sorted client-side) -->
+    <div class="tab-pane" id="tab-deposits">
+        <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-money-bill-wave"></i> Paystack Deposits</h3><button class="btn-primary" id="refreshDeposits"><i class="fa-solid fa-sync-alt"></i> Refresh</button></div>
+            <div class="search-bar"><input type="text" id="depositSearch" placeholder="Filter by username, UID or reference..."></div>
+            <div class="deposit-table">
+                <table><thead><tr><th>User</th><th>UID</th><th>Amount</th><th>Reference</th><th>Date/Time</th></tr></thead><tbody id="depositsTableBody"><tr><td colspan="5">Loading deposits...</td></tr></tbody></table>
+                <div class="pagination" id="depositPagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WITHDRAWALS TAB -->
+    <div class="tab-pane" id="tab-withdrawals">
+        <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-money-bill-transfer"></i> Pending Withdrawals</h3></div>
+            <div class="user-table">
+                <table><thead><tr><th>User</th><th>Amount</th><th>Bank Details</th><th>Date</th><th>Actions</th></tr></thead><tbody id="withdrawalsTableBody"><tr><td colspan="5">Loading...</td></tr></tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIT LOGS -->
+    <div class="tab-pane" id="tab-logs">
+        <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-history"></i> System Admin Logs</h3><button class="btn-primary" id="refreshLogs"><i class="fa-solid fa-rotate-right"></i> Refresh</button></div>
+            <div id="logsContainer" style="max-height: 500px; overflow-y: auto;"></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, getDocs, collection, query, where, orderBy, limit, updateDoc, deleteDoc, setDoc, addDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+    
+    const firebaseConfig = {
+        apiKey: "AIzaSyDUIQ5s-MI2V3rsi_uWBbRb5YGcFmjjKK4",
+        authDomain: "nexus-earn-1.firebaseapp.com",
+        projectId: "nexus-earn-1",
+        storageBucket: "nexus-earn-1.firebasestorage.app",
+        messagingSenderId: "779765076952",
+        appId: "1:779765076952:web:fa5fac51bef82e74b598ad"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const MASTER_PASS = "FATHER2026"; // Change this to your secure password
+
+    let allUsers = [], allDeposits = [];
+    let currentUserPage = 1, currentDepositPage = 1;
+    let usersUnsub = null, depositsUnsub = null, withdrawalsUnsub = null;
+
+    function showToast(msg, type = "success") {
+        Swal.fire({ title: msg, icon: type, toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, background: '#111424', color: '#fff' });
+    }
+
+    // ---- AUTH ----
+    document.getElementById('loginBtn').onclick = () => {
+        const pwd = document.getElementById('masterPassword').value;
+        if (pwd === MASTER_PASS) {
+            sessionStorage.setItem('masterAuth', 'true');
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            initDashboard();
+        } else {
+            Swal.fire({ title: 'Access Denied', icon: 'error', background: '#111424' });
+        }
+    };
+    document.getElementById('logoutMasterBtn').onclick = () => { sessionStorage.removeItem('masterAuth'); location.reload(); };
+    if (sessionStorage.getItem('masterAuth') === 'true') {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        initDashboard();
+    }
+
+    async function initDashboard() {
+        await loadSettings();
+        listenToUsers();
+        listenToDeposits();  // no index required – client-side sorting
+        loadWithdrawals();
+        loadLogs();
+        setupTabs();
+    }
+
+    async function loadSettings() {
+        const settingsRef = doc(db, "admin_settings", "platform_config");
+        const snap = await getDoc(settingsRef);
+        if (snap.exists()) {
+            const data = snap.data();
+            document.getElementById('refRate').value = data.referralCommissionRate || 10;
+            document.getElementById('checkinBonus').value = data.checkinBonus || 50;
+        }
+    }
+
+    function listenToUsers() {
+        if (usersUnsub) usersUnsub();
+        usersUnsub = onSnapshot(collection(db, "users"), (snapshot) => {
+            allUsers = [];
+            snapshot.forEach(docSnap => {
+                const d = docSnap.data();
+                allUsers.push({
+                    id: docSnap.id,
+                    username: d.username || "No name",
+                    phone: d.phone || "-",
+                    balance: d.balance || 0,
+                    tierCode: d.tierCode || "NONE",
+                    daysLeft: d.contractDaysRemaining || 0
+                });
+            });
+            applyUserFilter();
+        });
+    }
+
+    function applyUserFilter() {
+        const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+        const filtered = allUsers.filter(u => u.username.toLowerCase().includes(searchTerm) || u.phone.includes(searchTerm) || u.id.toLowerCase().includes(searchTerm));
+        renderUsersTable(filtered);
+    }
+
+    function renderUsersTable(users) {
+        const perPage = 15;
+        const start = (currentUserPage-1)*perPage;
+        const paginated = users.slice(start, start+perPage);
+        const tbody = document.getElementById('usersTableBody');
+        if (!paginated.length) { tbody.innerHTML = '<tr><td colspan="7">No users found</td></tr>'; return; }
+        tbody.innerHTML = '';
+        for (let u of paginated) {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerHTML = `<small>${u.id.slice(0,8)}...</small>`;
+            row.insertCell(1).innerHTML = `<strong>${escapeHtml(u.username)}</strong>`;
+            row.insertCell(2).innerText = u.phone;
+            row.insertCell(3).innerHTML = `₦${u.balance.toLocaleString()}`;
+            row.insertCell(4).innerHTML = `<span class="badge">${u.tierCode}</span>`;
+            row.insertCell(5).innerText = u.daysLeft;
+            const actions = row.insertCell(6);
+            actions.innerHTML = `
+                <button class="btn-icon" title="Edit" onclick="window.editUser('${u.id}')"><i class="fa-regular fa-pen-to-square"></i></button>
+                <button class="btn-icon danger" title="Delete" onclick="window.deleteUser('${u.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                <button class="btn-icon" title="Add Funds" onclick="window.addFunds('${u.id}')"><i class="fa-solid fa-plus-circle"></i></button>
+                <button class="btn-icon" title="Reset Days" onclick="window.resetDays('${u.id}')"><i class="fa-solid fa-calendar-week"></i></button>
+            `;
+        }
+        const totalPages = Math.ceil(users.length / perPage);
+        let pages = '';
+        for (let i=1; i<=Math.min(totalPages,10); i++) {
+            pages += `<button class="${i===currentUserPage?'active':''}" onclick="window.goToUserPage(${i})">${i}</button>`;
+        }
+        document.getElementById('userPagination').innerHTML = pages;
+    }
+    window.goToUserPage = (p) => { currentUserPage = p; applyUserFilter(); };
+    document.getElementById('userSearch').addEventListener('input', () => { currentUserPage = 1; applyUserFilter(); });
+    document.getElementById('refreshUsers').onclick = () => { applyUserFilter(); };
+
+    // User actions
+    window.editUser = async (uid) => {
+        const user = allUsers.find(u => u.id === uid);
+        if (!user) return;
+        const { value: form } = await Swal.fire({
+            title: 'Edit User',
+            html: `<input id="username" class="swal2-input" value="${escapeHtml(user.username)}"><input id="phone" class="swal2-input" value="${user.phone}"><input id="balance" class="swal2-input" type="number" value="${user.balance}"><select id="tier" class="swal2-select">${["NONE","VIP1","VIP2","VIP3","VIP4","VIP5","VIP6","VIP7","VIP8","VIP9","VIP10","VIP11","VIP12","VIP13"].map(t => `<option ${t===user.tierCode?'selected':''}>${t}</option>`).join('')}</select><input id="days" class="swal2-input" type="number" value="${user.daysLeft}">`,
+            preConfirm: () => ({ username: document.getElementById('username').value, phone: document.getElementById('phone').value, balance: parseFloat(document.getElementById('balance').value), tier: document.getElementById('tier').value, days: parseInt(document.getElementById('days').value) }),
+            background: '#111424', color: '#fff'
+        });
+        if (form) {
+            await updateDoc(doc(db, "users", uid), { username: form.username, phone: form.phone, balance: form.balance, tierCode: form.tier, contractDaysRemaining: form.days });
+            showToast("User updated");
+        }
+    };
+    window.deleteUser = async (uid) => {
+        const confirm = await Swal.fire({ title: 'Delete user?', text: 'This action is irreversible', icon: 'warning', showCancelButton: true, background: '#111424' });
+        if (confirm.isConfirmed) { await deleteDoc(doc(db, "users", uid)); showToast("User deleted"); }
+    };
+    window.addFunds = async (uid) => {
+        const { value: amount } = await Swal.fire({ title: "Add Funds", input: "number", inputLabel: "Amount (₦)", background: '#111424' });
+        if (amount && amount > 0) {
+            const userRef = doc(db, "users", uid);
+            const snap = await getDoc(userRef);
+            const current = snap.data().balance || 0;
+            await updateDoc(userRef, { balance: current + amount });
+            await addDoc(collection(db, "ledger"), { uid, title: "Admin credit", amount: amount, type: "credit", timestamp: serverTimestamp() });
+            showToast(`Added ₦${amount}`);
+        }
+    };
+    window.resetDays = async (uid) => {
+        await updateDoc(doc(db, "users", uid), { contractDaysRemaining: 40 }); // fixed 40 days
+        showToast(`Contract reset to 40 days`);
+    };
+    document.getElementById('addUserBtn').onclick = async () => {
+        const { value: form } = await Swal.fire({
+            title: "Create User", html: `<input id="uname" class="swal2-input" placeholder="Username"><input id="uphone" class="swal2-input" placeholder="Phone"><input id="uid" class="swal2-input" placeholder="UID (optional)">`,
+            preConfirm: () => ({ username: document.getElementById('uname').value, phone: document.getElementById('uphone').value, customId: document.getElementById('uid').value || `user_${Date.now()}` }),
+            background: '#111424'
+        });
+        if (form) {
+            await setDoc(doc(db, "users", form.customId), { username: form.username, phone: form.phone, balance: 0, tierCode: "NONE", contractDaysRemaining: 0, createdAt: serverTimestamp() });
+            showToast("User created");
+        }
+    };
+
+    // Deposit history – fetch all ledger entries where type='credit' and title='Paystack Deposit', then sort by timestamp DESC client-side
+    async function loadDepositsManually() {
+        try {
+            const q = query(collection(db, "ledger"), where("type", "==", "credit"), where("title", "==", "Paystack Deposit"));
+            const querySnapshot = await getDocs(q);
+            allDeposits = [];
+            querySnapshot.forEach(docSnap => {
+                const d = docSnap.data();
+                allDeposits.push({
+                    id: docSnap.id,
+                    userId: d.uid,
+                    username: d.username || "Unknown",
+                    amount: d.amount || 0,
+                    reference: d.reference || d.transactionRef || "-",
+                    timestamp: d.timestamp?.toDate() || new Date()
+                });
+            });
+            // sort descending by timestamp
+            allDeposits.sort((a,b) => b.timestamp - a.timestamp);
+            renderDeposits();
+        } catch (err) {
+            console.error("Deposit fetch error:", err);
+            document.getElementById('depositsTableBody').innerHTML = '<tr><td colspan="5">Error loading deposits. Check console.</td></tr>';
+        }
+    }
+
+    function listenToDeposits() {
+        // Real-time not strictly needed; we'll refresh on tab switch and on button click
+        loadDepositsManually();
+    }
+
+    function renderDeposits() {
+        const search = document.getElementById('depositSearch').value.toLowerCase();
+        let filtered = allDeposits.filter(d => d.username.toLowerCase().includes(search) || d.userId?.toLowerCase().includes(search) || d.reference.toLowerCase().includes(search));
+        const perPage = 20;
+        const start = (currentDepositPage-1)*perPage;
+        const paginated = filtered.slice(start, start+perPage);
+        const tbody = document.getElementById('depositsTableBody');
+        if (!paginated.length) { tbody.innerHTML = '<tr><td colspan="5">No Paystack deposits found</td></tr>'; return; }
+        tbody.innerHTML = '';
+        paginated.forEach(d => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = d.username;
+            row.insertCell(1).innerText = d.userId?.slice(0,10) || '-';
+            row.insertCell(2).innerHTML = `₦${d.amount.toLocaleString()}`;
+            row.insertCell(3).innerText = d.reference;
+            row.insertCell(4).innerText = d.timestamp.toLocaleString();
+        });
+        const totalPages = Math.ceil(filtered.length / perPage);
+        let pages = '';
+        for (let i=1; i<=Math.min(totalPages,10); i++) {
+            pages += `<button class="${i===currentDepositPage?'active':''}" onclick="window.goToDepositPage(${i})">${i}</button>`;
+        }
+        document.getElementById('depositPagination').innerHTML = pages;
+    }
+    window.goToDepositPage = (p) => { currentDepositPage = p; renderDeposits(); };
+    document.getElementById('depositSearch').addEventListener('input', () => { currentDepositPage = 1; renderDeposits(); });
+    document.getElementById('refreshDeposits').onclick = () => { loadDepositsManually(); };
+
+    // Withdrawals
+    async function loadWithdrawals() {
+        if (withdrawalsUnsub) withdrawalsUnsub();
+        withdrawalsUnsub = onSnapshot(query(collection(db, "withdrawals"), where("status", "==", "pending")), (snap) => {
+            const tbody = document.getElementById('withdrawalsTableBody');
+            if (snap.empty) { tbody.innerHTML = '<tr><td colspan="5">No pending withdrawals</td></tr>'; return; }
+            tbody.innerHTML = '';
+            snap.forEach(docSnap => {
+                const w = docSnap.data();
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = w.username || w.userId || '?';
+                row.insertCell(1).innerHTML = `₦${(w.amount || 0).toLocaleString()}`;
+                row.insertCell(2).innerText = `${w.bankName || ''} - ${w.accountNumber || ''}`;
+                row.insertCell(3).innerText = w.timestamp?.toDate().toLocaleString() || '-';
+                const actions = row.insertCell(4);
+                actions.innerHTML = `<button class="btn-icon" onclick="window.approveWithdrawal('${docSnap.id}', ${w.amount}, '${w.userId}')"><i class="fa-solid fa-check-circle"></i> Approve</button>
+                                    <button class="btn-icon danger" onclick="window.rejectWithdrawal('${docSnap.id}')"><i class="fa-solid fa-times-circle"></i> Reject</button>`;
+            });
+        });
+    }
+    window.approveWithdrawal = async (id, amount, userId) => {
+        await updateDoc(doc(db, "withdrawals", id), { status: "approved", processedAt: serverTimestamp() });
+        showToast("Withdrawal approved");
+    };
+    window.rejectWithdrawal = async (id) => {
+        await updateDoc(doc(db, "withdrawals", id), { status: "rejected" });
+        showToast("Withdrawal rejected");
+    };
+
+    // Audit logs
+    async function loadLogs() {
+        const q = query(collection(db, "adminNotifications"), orderBy("timestamp", "desc"), limit(50));
+        const snap = await getDocs(q);
+        const container = document.getElementById('logsContainer');
+        if (snap.empty) { container.innerHTML = '<p>No logs found.</p>'; return; }
+        let html = '<ul style="list-style:none;">';
+        snap.forEach(d => {
+            const data = d.data();
+            html += `<li style="border-bottom:1px solid #2d345a; padding:8px;"><b>${escapeHtml(data.title || 'Notification')}</b><br><small>${escapeHtml(data.message || '')}</small><div style="font-size:0.6rem; color:#9ca3af;">${data.timestamp?.toDate().toLocaleString() || ''}</div></li>`;
+        });
+        html += '</ul>';
+        container.innerHTML = html;
+    }
+    document.getElementById('refreshLogs').onclick = loadLogs;
+
+    // Settings updates
+    document.getElementById('updateRefRate').onclick = async () => { const val = parseFloat(document.getElementById('refRate').value); await updateDoc(doc(db, "admin_settings", "platform_config"), { referralCommissionRate: val }); showToast("Referral rate updated"); };
+    document.getElementById('updateCheckin').onclick = async () => { const val = parseFloat(document.getElementById('checkinBonus').value); await updateDoc(doc(db, "admin_settings", "platform_config"), { checkinBonus: val }); showToast("Check-in bonus updated"); };
+    document.getElementById('enableMaintenance').onclick = async () => await updateDoc(doc(db, "admin_settings", "platform_config"), { maintenanceMode: true });
+    document.getElementById('disableMaintenance').onclick = async () => await updateDoc(doc(db, "admin_settings", "platform_config"), { maintenanceMode: false });
+
+    function setupTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tabId = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+                if (tabId === 'logs') loadLogs();
+                if (tabId === 'withdrawals') loadWithdrawals();
+                if (tabId === 'deposits') loadDepositsManually();
+            };
+        });
+    }
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    window.editUser = editUser; window.deleteUser = deleteUser; window.addFunds = addFunds; window.resetDays = resetDays;
+    window.approveWithdrawal = approveWithdrawal; window.rejectWithdrawal = rejectWithdrawal;
+</script>
+</body>
+</html>
